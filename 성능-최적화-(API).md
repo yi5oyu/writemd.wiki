@@ -1,12 +1,16 @@
-# 로그인 리다이렉트
+# API
 
-## 문제 확인
+`모니터링 결과`
+
+<img width="1280" alt="{BFE15878-F59F-44E9-A3A9-115A68D7B095}" src="https://github.com/user-attachments/assets/ab6aa804-bd23-4c3d-ae32-f7b4fd8e5630" />
+
+## 로그인 리다이렉트
+
+### 문제 확인
 
 `로그인시 응답시간 느림`
 
 GET [302] - REDIRECTION | 419ms(평균) 1.09s(최고) 1.14ms(최저)
-
-<img width="1280" alt="{BFE15878-F59F-44E9-A3A9-115A68D7B095}" src="https://github.com/user-attachments/assets/ab6aa804-bd23-4c3d-ae32-f7b4fd8e5630" />
 
 `주요 기존 코드`
 
@@ -91,7 +95,7 @@ GET [302] - REDIRECTION | 419ms(평균) 1.09s(최고) 1.14ms(최저)
     }
 ```
 
-## 문제 해결
+### 문제 해결
 
 1. userService.saveUser 비동기 처리
 2. JSON 파일 읽기 캐싱
@@ -185,5 +189,77 @@ GET [302] - REDIRECTION | 419ms(평균) 1.09s(최고) 1.14ms(최저)
     }
 ```
 
-## 결과
+### 결과
 
+## 노트 생성
+
+### 문제 확인
+
+`사용자 조회 + 노트 생성 + 텍스트 엔티티 생성: 순차 처리, 불필요한 DB 조회 중복`
+
+POST [200] - /api/note/create/{userName} | 175ms(평균) 315ms(최고) 127ms(최저)
+
+`주요 기존 코드`
+
+```
+// NoteService
+    public NoteDTO createNote(String userName, String noteName) {
+        Users user = userRepository.findByGithubId(userName)
+            .orElseThrow(() -> new RuntimeException("유저를 찾을 수 없습니다."));
+
+        Notes newNote = Notes.builder()
+            .users(user)
+            .noteName(noteName)
+            .build();
+
+        Notes savedNote = noteRepository.save(newNote);
+
+        Texts text = Texts.builder()
+            .notes(savedNote)
+            .markdownText("")
+            .build();
+        textRepository.save(text);
+
+        NoteDTO note = NoteDTO.builder()
+            .noteId(savedNote.getId())
+            .noteName(savedNote.getNoteName())
+            .createdAt(savedNote.getCreatedAt())
+            .updatedAt(savedNote.getUpdatedAt())
+            .build();
+
+        return note;
+    }
+```
+
+### 문제 해결
+
+```
+// NoteService.createNote() 리팩토링
+    @Transactional
+    public NoteDTO createNote(String userName, String noteName) {
+        Users user = userRepository.findByGithubId(userName)
+            .orElseThrow(() -> new RuntimeException("유저를 찾을 수 없습니다."));
+
+        // 관계 설정
+        Notes newNote = Notes.builder()
+            .users(user)
+            .noteName(noteName)
+            .build();
+
+        Texts text = Texts.builder()
+            .notes(newNote)
+            .markdownText("")
+            .build();
+
+        newNote.setTexts(text);
+
+        Notes savedNote = noteRepository.save(newNote);
+
+        return NoteDTO.builder()
+            .noteId(savedNote.getId())
+            .noteName(savedNote.getNoteName())
+            .createdAt(savedNote.getCreatedAt())
+            .updatedAt(savedNote.getUpdatedAt())
+            .build();
+    }
+```
