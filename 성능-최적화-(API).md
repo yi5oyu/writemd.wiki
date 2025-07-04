@@ -2,7 +2,7 @@
 
 `모니터링 결과`
 
-<img width="1280" alt="{BFE15878-F59F-44E9-A3A9-115A68D7B095}" src="https://github.com/user-attachments/assets/ab6aa804-bd23-4c3d-ae32-f7b4fd8e5630" />
+<img width="1280" alt="{54CB22D7-7AA8-4485-893B-3AACE9E67C1E}" src="https://github.com/user-attachments/assets/b8cff87f-dd03-431a-a9a9-c258c4ae2485" />
 
 ## 로그인 리다이렉트
 
@@ -10,7 +10,7 @@
 
 `로그인시 응답시간 느림`
 
-GET [302] - REDIRECTION | 419ms(평균) 1.09s(최고) 1.14ms(최저)
+GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
 
 `주요 기존 코드`
 
@@ -197,7 +197,7 @@ GET [302] - REDIRECTION | 419ms(평균) 1.09s(최고) 1.14ms(최저)
 
 `사용자 조회 + 노트 생성 + 텍스트 엔티티 생성: 순차 처리, 불필요한 DB 조회 중복`
 
-POST [200] - /api/note/create/{userName} | 175ms(평균) 315ms(최고) 127ms(최저)
+POST [200] - /api/note/create/{userName} | 204ms(평균) 338ms(최고) 151ms(최저)
 
 `주요 기존 코드`
 
