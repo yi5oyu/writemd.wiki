@@ -233,6 +233,9 @@ POST [200] - /api/note/create/{userName} | 204ms(평균) 338ms(최고) 151ms(최
 
 ### 문제 해결
 
+1. 트랜잭션 적용
+2. DB 호출 감소(cascade 연관관계 설정)
+
 ```
 // NoteService.createNote() 리팩토링
     @Transactional
