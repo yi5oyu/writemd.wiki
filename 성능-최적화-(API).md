@@ -100,6 +100,7 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
 1. userService.saveUser 비동기 처리
 2. JSON 파일 읽기 캐싱
 3. DB 조회 횟수 감소
+4. 트랜잭션 커밋 완료 후 유저 캐시 업데이트
 
 ```
 // config/SecurityConfig.OAuth2UserService()
