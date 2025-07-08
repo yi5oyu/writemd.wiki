@@ -183,8 +183,22 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
             savedUser.getFolders().add(myFolder);
             savedUser.getFolders().add(gitFolder);
 
-            return userRepository.save(savedUser);
+            savedUser = userRepository.save(savedUser);
         }
+
+        final Users finalSavedUser = savedUser;
+
+        TransactionSynchronizationManager.registerSynchronization(
+            new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    Cache cache = cacheManager.getCache("user");
+                    if (cache != null) {
+                        cache.put(githubId, finalSavedUser);
+                    }
+                }
+            }
+        );
         return savedUser;
     }
 ```
@@ -233,30 +247,26 @@ POST [200] - /api/note/create/{userName} | 204ms(평균) 338ms(최고) 151ms(최
 
 ### 문제 해결
 
-1. 트랜잭션 적용
-2. DB 호출 감소(cascade 연관관계 설정)
+1. 반복적인 사용자 조회 캐싱
+2. 노트와 텍스트 엔티티 생성을 하나의 트랜잭션으로 관리
 
 ```
 // NoteService.createNote() 리팩토링
     @Transactional
-    public NoteDTO createNote(String userName, String noteName) {
-        Users user = userRepository.findByGithubId(userName)
-            .orElseThrow(() -> new RuntimeException("유저를 찾을 수 없습니다."));
+    public NoteDTO createNote(String githubId, String noteName) {
+        Users user = cachingDataService.findUserByGithubId(githubId);
 
-        // 관계 설정
         Notes newNote = Notes.builder()
             .users(user)
             .noteName(noteName)
             .build();
+        Notes savedNote = noteRepository.save(newNote);
 
         Texts text = Texts.builder()
-            .notes(newNote)
+            .notes(savedNote)
             .markdownText("")
             .build();
-
-        newNote.setTexts(text);
-
-        Notes savedNote = noteRepository.save(newNote);
+        textRepository.save(text);
 
         return NoteDTO.builder()
             .noteId(savedNote.getId())
