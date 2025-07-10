@@ -8,7 +8,7 @@
 
 ### 문제 확인
 
-`로그인시 응답시간 느림`
+`초기 데이터(JSON) 파일 읽기 시간`
 
 GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
 
@@ -110,24 +110,26 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
 
 ### 문제 해결
 
-1. 로그인 정보 DB 저장 비동기 처리
-2. 초기 데이터(JSON) 파일 읽기 캐싱
-3. 불필요한 DB 조회 횟수 감소
-+ 트랜잭션 커밋 완료 후 유저 캐시 업데이트
+1. 초기 데이터(JSON) 파일 읽기 캐싱
++ 트랜잭션 커밋 완료 후 유저 캐시 비동기 업데이트
 
 ```java
-// config/SecurityConfig.OAuth2UserService()
-    // 비동기 처리
-    CompletableFuture.runAsync(() -> {
-        userService.saveUser(githubId, name, htmlUrl, avatarUrl, principalName);
-    });
-
 // config/RedisConfig.cacheManager()
     // 자동 캐싱설정
 
 // cache/CacheInitializer
     // 캐시 초기화, 초기 JSON 데이터 캐싱
 
+// 유저 데이터 비동기 redis 저장
+@Service
+@RequiredArgsConstructor
+public class CachingDataService {
+    @Async
+    @CachePut(value = "user", key = "#githubId")
+    public CompletableFuture<Users> updateUserCacheAsync(String githubId, Users user) {
+        return CompletableFuture.completedFuture(user);
+    }
+}
 // service/UserService.saveUser() 리팩토링
     @Transactional
     public Users saveUser(String githubId, String name, String htmlUrl, String avatarUrl, String principalName) {
@@ -206,10 +208,8 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
             new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    Cache cache = cacheManager.getCache("user");
-                    if (cache != null) {
-                        cache.put(githubId, finalSavedUser);
-                    }
+                    cachingDataService.updateUserCacheAsync(githubId, finalSavedUser);
+
                 }
             }
         );
