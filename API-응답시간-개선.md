@@ -1,6 +1,6 @@
 ## API 응답시간 측정
 
-`모니터링 결과`
+`단일 사용자 테스트 모니터링 결과`
 
 <img width="1280" alt="{54CB22D7-7AA8-4485-893B-3AACE9E67C1E}" src="https://github.com/user-attachments/assets/b8cff87f-dd03-431a-a9a9-c258c4ae2485" />
 
@@ -14,7 +14,7 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
 
 `주요 기존 코드`
 
-```
+```java
 // UserService
     @Transactional
     public Users saveUser(String githubId, String name, String htmlUrl, String avatarUrl, String principalName) {
@@ -102,7 +102,7 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
 3. DB 조회 횟수 감소
 4. 트랜잭션 커밋 완료 후 유저 캐시 업데이트
 
-```
+```java
 // config/SecurityConfig.OAuth2UserService()
     // 비동기 처리
     CompletableFuture.runAsync(() -> {
@@ -216,7 +216,7 @@ POST [200] - /api/note/create/{userName} | 204ms(평균) 338ms(최고) 151ms(최
 
 `주요 기존 코드`
 
-```
+```java
 // NoteService
     public NoteDTO createNote(String userName, String noteName) {
         Users user = userRepository.findByGithubId(userName)
@@ -252,7 +252,7 @@ POST [200] - /api/note/create/{userName} | 204ms(평균) 338ms(최고) 151ms(최
 2. githubId를 사용한 사용자 조회 인덱스 생성
 3. 반복적인 사용자 조회 캐싱
 
-```
+```java
 // NoteService.createNote() 리팩토링
     @Transactional
     public NoteDTO createNote(String githubId, String noteName) {
