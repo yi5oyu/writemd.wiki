@@ -120,16 +120,15 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
 // cache/CacheInitializer
     // 캐시 초기화, 초기 JSON 데이터 캐싱
 
-// 유저 데이터 비동기 redis 저장
-@Service
-@RequiredArgsConstructor
-public class CachingDataService {
+// 유저 정보 비동기 redis 저장 
     @Async
-    @CachePut(value = "user", key = "#githubId")
-    public CompletableFuture<Users> updateUserCacheAsync(String githubId, Users user) {
-        return CompletableFuture.completedFuture(user);
+    public void updateUserCacheAsync(String githubId, Users user) {
+        Cache cache = cacheManager.getCache("user");
+        if (cache != null) {
+            cache.put(githubId, user);
+        }
     }
-}
+
 // service/UserService.saveUser() 리팩토링
     @Transactional
     public Users saveUser(String githubId, String name, String htmlUrl, String avatarUrl, String principalName) {
