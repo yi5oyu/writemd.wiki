@@ -111,7 +111,7 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
 ### 문제 해결
 
 1. 초기 데이터(JSON) 파일 읽기 캐싱
-+ 트랜잭션 커밋 완료 후 유저 캐시 비동기 업데이트
+2. 트랜잭션 커밋 완료 후 유저 캐시 비동기 업데이트
 
 ```java
 // config/RedisConfig.cacheManager()
@@ -260,8 +260,9 @@ POST [200] - /api/note/create/{userName} | 204ms(평균) 338ms(최고) 151ms(최
 
 ### 문제 해결
 
-1. 노트와 텍스트 엔티티 생성을 하나의 트랜잭션으로 관리
-2. 반복적인 사용자 조회 캐싱
+1. 반복적인 사용자 조회 캐싱
+2. cascade 설정으로 한 번에 저장
+2. 노트와 텍스트 엔티티 생성을 하나의 트랜잭션으로 관리
 
 ```java
 // NoteService.createNote() 리팩토링
@@ -273,13 +274,15 @@ POST [200] - /api/note/create/{userName} | 204ms(평균) 338ms(최고) 151ms(최
             .users(user)
             .noteName(noteName)
             .build();
-        Notes savedNote = noteRepository.save(newNote);
 
         Texts text = Texts.builder()
-            .notes(savedNote)
+            .notes(newNote)
             .markdownText("")
             .build();
-        textRepository.save(text);
+
+        newNote.setTexts(text);
+
+        Notes savedNote = noteRepository.save(newNote);
 
         return NoteDTO.builder()
             .noteId(savedNote.getId())
