@@ -112,8 +112,8 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
 
 1. 로그인 정보 DB 저장 비동기 처리
 2. 초기 데이터(JSON) 파일 읽기 캐싱
-3. DB 조회 횟수 감소
-4. 트랜잭션 커밋 완료 후 유저 캐시 업데이트
+3. 불필요한 DB 조회 횟수 감소
++ 트랜잭션 커밋 완료 후 유저 캐시 업데이트
 
 ```java
 // config/SecurityConfig.OAuth2UserService()
@@ -262,8 +262,7 @@ POST [200] - /api/note/create/{userName} | 204ms(평균) 338ms(최고) 151ms(최
 ### 문제 해결
 
 1. 노트와 텍스트 엔티티 생성을 하나의 트랜잭션으로 관리
-2. githubId를 사용한 사용자 조회 인덱스 생성
-3. 반복적인 사용자 조회 캐싱
+2. 반복적인 사용자 조회 캐싱
 
 ```java
 // NoteService.createNote() 리팩토링
