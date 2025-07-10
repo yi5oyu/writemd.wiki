@@ -41,12 +41,23 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
         }
 
         // 새 유저 저장
-        Users newUser = Users.builder().githubId(githubId).name(name).htmlUrl(htmlUrl)
-            .avatarUrl(avatarUrl).principalName(principalName).build();
+        Users newUser = Users.builder()
+            .githubId(githubId)
+            .name(name)
+            .htmlUrl(htmlUrl)
+            .avatarUrl(avatarUrl)
+            .principalName(principalName)
+            .build();
 
-        Folders myFolder = Folders.builder().users(newUser).title("내 템플릿").build();
+        Folders myFolder = Folders.builder()
+            .users(newUser)
+            .title("내 템플릿")
+            .build();
 
-        Folders gitFolder = Folders.builder().users(newUser).title("깃 허브").build();
+        Folders gitFolder = Folders.builder()
+            .users(newUser)
+            .title("깃 허브")
+            .build();
 
         // JSON 파일에서 템플릿 데이터 로드
         List<Map<String, String>> myTemplates;
@@ -65,7 +76,8 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
             Templates template = Templates.builder().folders(myFolder)
                 .title(templateData.getOrDefault("title", ""))
                 .description(templateData.getOrDefault("description", ""))
-                .content(templateData.getOrDefault("content", "")).build();
+                .content(templateData.getOrDefault("content", ""))
+                .build();
 
             myFolder.getTemplates().add(template);
         }
@@ -83,7 +95,8 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
             Templates template = Templates.builder().folders(gitFolder)
                 .title(templateData.getOrDefault("title", ""))
                 .description(templateData.getOrDefault("description", ""))
-                .content(templateData.getOrDefault("content", "")).build();
+                .content(templateData.getOrDefault("content", ""))
+                .build();
 
             gitFolder.getTemplates().add(template);
         }
