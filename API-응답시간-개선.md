@@ -1,8 +1,13 @@
 ## API 응답시간 측정
 
-`단일 사용자 테스트 모니터링 결과`
+`단일 사용자 테스트 모니터링`
 
 <img width="1280" alt="{54CB22D7-7AA8-4485-893B-3AACE9E67C1E}" src="https://github.com/user-attachments/assets/b8cff87f-dd03-431a-a9a9-c258c4ae2485" />
+
+`개선 후`
+
+<img width="1280" height="611" alt="{7EF2AEE5-F69C-4123-A139-168486FCF824}" src="https://github.com/user-attachments/assets/7ca3db9c-a9aa-43b5-be26-9da12202896e" />
+
 
 ## 로그인 리다이렉트
 
@@ -109,6 +114,12 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
 ```
 
 ### 문제 해결
+
+GET [302] - REDIRECTION | 348ms(평균) 403ms(최고) 227ms(최저)
+
+`평균 응답시간: 832ms -> 348ms`
+`최고 응답시간: 1.34s -> 403ms`
+`최저 응답시간: 321ms -> 227ms`
 
 1. 초기 데이터(JSON) 파일 읽기 캐싱
 2. 트랜잭션 커밋 완료 후 유저 캐시 비동기 업데이트
@@ -259,6 +270,12 @@ POST [200] - /api/note/create/{userName} | 204ms(평균) 338ms(최고) 151ms(최
 ```
 
 ### 문제 해결
+
+POST [200] - /api/note/create/{userName} | 134ms(평균) 295ms(최고) 85.7ms(최저)
+
+`평균 응답시간: 204ms -> 134ms`
+`최고 응답시간: 338ms -> 295ms`
+`최저 응답시간: 151ms -> 85.7ms`
 
 1. 반복적인 사용자 조회 캐싱
 2. cascade 설정으로 한 번에 저장(DB 호출 감소)
