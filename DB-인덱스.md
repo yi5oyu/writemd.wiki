@@ -194,19 +194,6 @@ github_id 인덱스를 사용해서 정확히 1개 행을 효율적으로 조회
 
 `변경이 적고 조회가 많은 쿼리`
 
-### 모든 템플릿 조회 (Folders + Templates)
-
-`CREATE INDEX idx_folders_user_id_id ON folders(user_id, id);`
-
-```sql
--- 모든 폴더안 템플릿 조회
-EXPLAIN 
-SELECT f.*, t.* 
-FROM folders f 
-LEFT JOIN templates t ON f.id = t.folder_id 
-WHERE f.user_id = 1;
-```
-
 ### profiles 테스트
 
 ```sql
@@ -223,6 +210,19 @@ LEFT JOIN templates t ON f.id = t.folder_id
 WHERE f.user_id = 1;
 
 SHOW PROFILES;
+```
+
+### 모든 템플릿 조회 (Folders + Templates)
+
+`CREATE INDEX idx_folders_user_id_id ON folders(user_id, id);`
+
+```sql
+-- 모든 폴더안 템플릿 조회
+EXPLAIN 
+SELECT f.*, t.* 
+FROM folders f 
+LEFT JOIN templates t ON f.id = t.folder_id 
+WHERE f.user_id = 1;
 ```
 
 #### 복합 인덱스 X
@@ -261,6 +261,19 @@ SHOW PROFILES;
 `복합 인덱스 사용으로 성능 향상`
 
 <img width="1280" alt="image" src="https://github.com/user-attachments/assets/b1dbb693-5df0-40f0-94d4-bf22790355a0" />
+
+### 채팅 조회 
+
+`CREATE INDEX idx_sessions_note_created ON sessions(note_id, created_at DESC);`
+
+```sql
+-- 모든 폴더안 템플릿 조회
+EXPLAIN 
+SELECT f.*, t.* 
+FROM folders f 
+LEFT JOIN templates t ON f.id = t.folder_id 
+WHERE f.user_id = 1;
+```
 
 <!--
 ## performance schema
