@@ -261,3 +261,16 @@ SHOW PROFILES;
 `복합 인덱스 사용으로 성능 향상`
 
 <img width="1280" alt="image" src="https://github.com/user-attachments/assets/b1dbb693-5df0-40f0-94d4-bf22790355a0" />
+
+<!--
+## performance schema
+
+### 권한 부여
+
+`NAS 접속`: `ssh <yi5oyu_admin>@<IP 주소>`    
+`컨테이너 root 접속`: `sudo docker exec -it mysql-md mysql -u root -p`    
+`권한 주기`: `GRANT SELECT ON performance_schema.* TO 'yi5oyu'@'%';`
+
+### 모든 테이블 확인
+`SHOW TABLES FROM performance_schema;`
+-->
