@@ -13,11 +13,13 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Request Body**
   - `Content-Type`: `application/json`
   - `Schema`: `object`
 - **Response (200 OK)**
   - `Schema`: `string`
+
 </details>
 
 #### `POST` /api/chat/stop/{sessionId}
@@ -26,12 +28,14 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name      | Type    | Required |
   | :-------- | :------ | :------- |
   | `sessionId` | integer | true     |
 - **Response (200 OK)**
   - `Schema`: `string`
+
 </details>
 
 #### `POST` /api/chat/structure/{userId}/{apiId}
@@ -40,6 +44,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
@@ -50,6 +55,7 @@
   - `Schema`: `object`
 - **Response (200 OK)**
   - `Schema`: `object`
+
 </details>
 
 #### `POST` /api/chat/direct/{userId}/{apiId}
@@ -58,6 +64,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
@@ -68,6 +75,7 @@
   - `Schema`: `object`
 - **Response (200 OK)**
   - `Schema`: `string`
+
 </details>
 
 #### `POST` /api/chat/document/{userId}/{apiId}
@@ -76,6 +84,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
@@ -86,6 +95,7 @@
   - `Schema`: `object`
 - **Response (200 OK)**
   - `Schema`: `object`
+
 </details>
 
 #### `POST` /api/chat/{userId}/{sessionId}/{apiId}
@@ -94,6 +104,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name        | Type    | Required |
   | :---------- | :------ | :------- |
@@ -105,6 +116,7 @@
   - `Schema`: `object`
 - **Response (200 OK)**
   - `Schema`: `string`
+
 </details>
 
 #### `GET` /api/chat/connected
@@ -113,8 +125,10 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Response (200 OK)**
   - `Schema`: `string`
+
 </details>
 
 #### `GET` /api/chat/stream/{sessionId}
@@ -123,6 +137,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name      | Type    | Required |
   | :-------- | :------ | :------- |
@@ -130,6 +145,7 @@
 - **Response (200 OK)**
   - `Content-Type`: `text/event-stream`
   - `Schema`: `SseEmitter`
+
 </details>
 
 #### `GET` /api/chat/sessions/{noteId}
@@ -138,12 +154,14 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
   | `noteId` | integer | true     |
 - **Response (200 OK)**
   - `Schema`: Array of `ConversationDTO`
+
 </details>
 
 #### `GET` /api/chat/analysis/{userId}/{apiId}
@@ -152,6 +170,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
@@ -160,6 +179,7 @@
 - **Response (200 OK)**
   - `Content-Type`: `text/event-stream`
   - `Schema`: `SseEmitter`
+
 </details>
 
 #### `POST` /api/chat/analysis/{userId}/{apiId}
@@ -168,6 +188,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
@@ -178,6 +199,7 @@
   - `Schema`: `object`
 - **Response (200 OK)**
   - `Schema`: `object`
+
 </details>
 
 #### `GET` /api/chat/{sessionId}
@@ -186,12 +208,14 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name      | Type    | Required |
   | :-------- | :------ | :------- |
   | `sessionId` | integer | true     |
 - **Response (200 OK)**
   - `Schema`: Array of `ChatDTO`
+
 </details>
 
 #### `DELETE` /api/chat/{sessionId}
@@ -200,11 +224,13 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name      | Type    | Required |
   | :-------- | :------ | :------- |
   | `sessionId` | integer | true     |
 - **Response (200 OK)**
+
 </details>
 
 #### `DELETE` /api/chat/sessions/user/{userId}
@@ -213,11 +239,13 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
   | `userId` | integer | true     |
 - **Response (200 OK)**
+
 </details>
 
 ---
@@ -230,6 +258,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name    | Type   | Required |
   | :------ | :----- | :------- |
@@ -247,6 +276,7 @@
   - `Schema`: `string`
 - **Response (200 OK)**
   - `Schema`: `object`
+
 </details>
 
 #### `GET` /api/github/repo/{owner}/{repo}/contents/{path}
@@ -255,6 +285,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name    | Type   | Required |
   | :------ | :----- | :------- |
@@ -263,6 +294,7 @@
   | `path`  | string | true     |
 - **Response (200 OK)**
   - `Schema`: `GitContentDTO`
+
 </details>
 
 #### `GET` /api/github/repo/{owner}/{repo}/folder/{sha}
@@ -271,6 +303,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name    | Type   | Required |
   | :------ | :----- | :------- |
@@ -279,6 +312,7 @@
   | `sha`   | string | true     |
 - **Response (200 OK)**
   - `Schema`: Array of `GitContentDTO`
+
 </details>
 
 #### `GET` /api/github/repo/{owner}/{repo}/blobs/{sha}
@@ -287,6 +321,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name    | Type   | Required |
   | :------ | :----- | :------- |
@@ -295,6 +330,7 @@
   | `sha`   | string | true     |
 - **Response (200 OK)**
   - `Schema`: `GitContentDTO`
+
 </details>
 
 #### `GET` /api/github/repo/{githubId}
@@ -303,12 +339,14 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name       | Type   | Required |
   | :--------- | :----- | :------- |
   | `githubId` | string | true     |
 - **Response (200 OK)**
   - `Schema`: Array of `GitRepoDTO`
+
 </details>
 
 ---
@@ -321,6 +359,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name       | Type   | Required |
   | :--------- | :----- | :------- |
@@ -334,6 +373,7 @@
   - `Schema`: `object`
 - **Response (200 OK)**
   - `Schema`: `Memos`
+
 </details>
 
 #### `GET` /api/memo/{userId}
@@ -342,12 +382,14 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
   | `userId` | integer | true     |
 - **Response (200 OK)**
   - `Schema`: Array of `MemoDTO`
+
 </details>
 
 #### `DELETE` /api/memo/{memoId}
@@ -356,11 +398,13 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
   | `memoId` | integer | true     |
 - **Response (200 OK)**
+
 </details>
 
 ---
@@ -373,6 +417,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name       | Type   | Required |
   | :--------- | :----- | :------- |
@@ -382,6 +427,7 @@
   - `Schema`: `object`
 - **Response (200 OK)**
   - `Schema`: `NoteDTO`
+
 </details>
 
 #### `PUT` /api/note/name/{noteId}
@@ -390,6 +436,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
@@ -399,6 +446,7 @@
   - `Schema`: `object`
 - **Response (200 OK)**
   - `Schema`: `NoteDTO`
+
 </details>
 
 #### `GET` /api/note/{noteId}
@@ -407,12 +455,14 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
   | `noteId` | integer | true     |
 - **Response (200 OK)**
   - `Schema`: `NoteDTO`
+
 </details>
 
 #### `PUT` /api/note/{noteId}
@@ -421,6 +471,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
@@ -430,6 +481,7 @@
   - `Schema`: `object`
 - **Response (200 OK)**
   - `Schema`: `Texts`
+
 </details>
 
 #### `POST` /api/note/{noteId}
@@ -438,6 +490,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
@@ -447,6 +500,7 @@
   - `Schema`: `object`
 - **Response (200 OK)**
   - `Schema`: `ConversationDTO`
+
 </details>
 
 #### `DELETE` /api/note/{noteId}
@@ -455,11 +509,13 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
   | `noteId` | integer | true     |
 - **Response (200 OK)**
+
 </details>
 
 ---
@@ -472,12 +528,14 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Query Parameters**
   | Name    | Type   | Required |
   | :------ | :----- | :------- |
   | `key`   | string | true     |
   | `value` | string | true     |
 - **Response (200 OK)**
+
 </details>
 
 #### `GET` /redis/get
@@ -486,12 +544,14 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Query Parameters**
   | Name  | Type   | Required |
   | :---- | :----- | :------- |
   | `key` | string | true     |
 - **Response (200 OK)**
   - `Schema`: `string`
+
 </details>
 
 #### `DELETE` /redis/del
@@ -500,11 +560,13 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Query Parameters**
   | Name  | Type   | Required |
   | :---- | :----- | :------- |
   | `key` | string | true     |
 - **Response (200 OK)**
+
 </details>
 
 ---
@@ -517,6 +579,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name       | Type   | Required |
   | :--------- | :----- | :------- |
@@ -526,6 +589,7 @@
   - `Schema`: `FolderDTO`
 - **Response (200 OK)**
   - `Schema`: `Templates`
+
 </details>
 
 #### `GET` /api/template/{githubId}
@@ -534,12 +598,14 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name       | Type   | Required |
   | :--------- | :----- | :------- |
   | `githubId` | string | true     |
 - **Response (200 OK)**
   - `Schema`: Array of `FolderDTO`
+
 </details>
 
 #### `PUT` /api/template/folder/{folderId}/{folderName}
@@ -548,6 +614,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name         | Type    | Required |
   | :----------- | :------ | :------- |
@@ -555,6 +622,7 @@
   | `folderName` | string  | true     |
 - **Response (200 OK)**
   - `Schema`: `Folders`
+
 </details>
 
 #### `DELETE` /api/template/{templateId}
@@ -563,11 +631,13 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name         | Type    | Required |
   | :----------- | :------ | :------- |
   | `templateId` | integer | true     |
 - **Response (200 OK)**
+
 </details>
 
 #### `DELETE` /api/template/folder/{folderId}
@@ -576,11 +646,13 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name       | Type    | Required |
   | :--------- | :------ | :------- |
   | `folderId` | integer | true     |
 - **Response (200 OK)**
+
 </details>
 
 ---
@@ -593,8 +665,10 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Response (200 OK)**
   - `Schema`: `string`
+
 </details>
 
 #### `GET` /test/openai
@@ -603,8 +677,10 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Response (200 OK)**
   - `Schema`: `string`
+
 </details>
 
 ---
@@ -617,6 +693,7 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name       | Type    | Required |
   | :--------- | :------ | :------- |
@@ -627,6 +704,7 @@
   - `Schema`: `APIDTO`
 - **Response (200 OK)**
   - `Schema`: `object`
+
 </details>
 
 #### `GET` /api/user/current-user
@@ -635,8 +713,10 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Response (200 OK)**
   - `Schema`: `object`
+
 </details>
 
 #### `GET` /api/user/info
@@ -645,8 +725,10 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Response (200 OK)**
   - `Schema`: `UserDTO`
+
 </details>
 
 #### `GET` /api/user/key/{userId}
@@ -655,12 +737,14 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
   | `userId` | integer | true     |
 - **Response (200 OK)**
   - `Schema`: Array of `APIDTO`
+
 </details>
 
 #### `DELETE` /api/user/key/{apiId}
@@ -669,11 +753,13 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name    | Type    | Required |
   | :------ | :------ | :------- |
   | `apiId` | integer | true     |
 - **Response (200 OK)**
+
 </details>
 
 #### `DELETE` /api/user/{githubId}
@@ -682,11 +768,13 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name       | Type   | Required |
   | :--------- | :----- | :------- |
   | `githubId` | string | true     |
 - **Response (200 OK)**
+
 </details>
 
 #### `DELETE` /api/user/{userId}/data
@@ -695,9 +783,11 @@
 
 <details>
 <summary><b>📋 상세 정보 보기</b></summary>
+
 - **Path Parameters**
   | Name     | Type    | Required |
   | :------- | :------ | :------- |
   | `userId` | integer | true     |
 - **Response (200 OK)**
+
 </details>
