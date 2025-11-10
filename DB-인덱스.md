@@ -162,14 +162,14 @@ SELECT * FROM apis WHERE user_id = ?
 
 ## 자동 생성된 인덱스
 
-### 클러스터 인덱스(Clustered Index)
+### 클러스터드 인덱스(Clustered Index)
 
 `9개 테이블 모두 id 컬럼을 PRIMARY KEY로 하는 클러스터드 인덱스가 자동 생성`    
 `모든 데이터가 id 순서로 물리적으로 정렬되어 저장되며 범위 검색과 순차 접근이 최적화됨`
 
 <img width="640" alt="image" src="https://github.com/user-attachments/assets/54e02a56-cd59-46de-b119-664bf5915bcc" />
 
-### 비클러스터 인덱스(Non-Clustered Index)
+### 비클러스터드 인덱스(Non-Clustered Index)
 
 `JPA/Hibernate가 외래키 관계를 분석하여 7개의 외래키 인덱스(FK)와 1개(Notes-Texts 1:1 관계)의 UNIQUE 제약조건 인덱스(UK)를 자동 생성`    
 `논리적 포인터를 통해 조인 성능과 외래키 검색 최적화됨`    
@@ -189,3 +189,75 @@ SELECT * FROM apis WHERE user_id = ?
 <img width="1280" alt="image" src="https://github.com/user-attachments/assets/120f8046-997b-468c-b43a-030b846baf49" />
 
 github_id 인덱스를 사용해서 정확히 1개 행을 효율적으로 조회
+
+## 복합 인덱스
+
+`변경이 적고 조회가 많은 쿼리`
+
+### 모든 템플릿 조회 (Folders + Templates)
+
+`CREATE INDEX idx_folders_user_id_id ON folders(user_id, id);`
+
+```sql
+-- 모든 폴더안 템플릿 조회
+EXPLAIN 
+SELECT f.*, t.* 
+FROM folders f 
+LEFT JOIN templates t ON f.id = t.folder_id 
+WHERE f.user_id = 1;
+```
+
+### profiles 테스트
+
+```sql
+SET profiling = 1;
+
+SELECT f.*, t.* 
+FROM folders f 
+LEFT JOIN templates t ON f.id = t.folder_id 
+WHERE f.user_id = 1;
+
+SELECT f.*, t.* 
+FROM folders f IGNORE INDEX (idx_folders_user_id_id)
+LEFT JOIN templates t ON f.id = t.folder_id 
+WHERE f.user_id = 1;
+
+SHOW PROFILES;
+```
+
+#### 복합 인덱스 X
+
+`FK 인덱스 자동 사용 (user_id=1, 폴더 3개)`
+ 
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/34568fe6-0190-44cc-ad40-d20cd7c40673" />
+
+#### 복합 인덱스 적용
+
+`적은 데이터에서 인덱스 사용이 오히려 성능 저하(전체를 탐색하는게 빠름)`
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/ff2cfb59-d120-4ea9-a343-52824bc45023" />
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/b5e73946-b32c-40ec-a9eb-52b799015e89" />
+
+#### 조회할 사용자에 데이터 추기
+
+`폴더 1,000개, 각 폴더당 템플릿 5개(총 5,000개) 추가`    
+`MySQL 옵티마이저가 인덱스 사용 안하고 전체 조회(filtered: 99.7%)`
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/db214f41-d57e-4bf5-bfe4-e295708af8a5" />
+
+#### 다른 사용자 데이터 추가
+
+`다른 사용자 폴더 300개 추가`   
+`복합 인덱스를 사용하기 시작했지만 여전히 성능 저하(탐색 비율이 여전히 높음)`
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/f5c89c83-425a-4403-abb9-c1d67ceadc6e" />
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/1fc4a0f8-20b0-45f1-b1aa-487ff4451eea" />
+
+#### 조회할 사용자 폴더 삭제
+
+`조회할 사용자 폴더를 1,000개 -> 3개로 감소 (각 폴더당 템플릿 2개)`    
+`복합 인덱스 사용으로 성능 향상`
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/b1dbb693-5df0-40f0-94d4-bf22790355a0" />
