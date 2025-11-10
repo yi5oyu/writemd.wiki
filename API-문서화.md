@@ -1,15 +1,10 @@
-
-## swagger
+## Swagger
 <img width="725" height="651" alt="{C5E63DEA-67C2-43A2-8A0C-F1A2AED31ADF}" src="https://github.com/user-attachments/assets/79075737-6fad-42da-bde2-f38232a11c3d" />
 
 <img width="725" height="654" alt="{8F6777D4-DDD8-4CF9-9CC5-F8B1B40340C4}" src="https://github.com/user-attachments/assets/90ebc287-42b6-4f75-9bb3-caa0c5aadc5d" />
 
 <img width="725" height="652" alt="{B5F91E0D-6C36-4DEC-99F8-6E3245853E50}" src="https://github.com/user-attachments/assets/479baddb-786a-47dd-8bb9-9508615fb626" />
 
-
-# API Documentation
-
-**Base URL**: `http://localhost:8888`
 
 ## **chat-controller**
 
@@ -584,3 +579,33 @@
 - **Response (200 OK)**
 
 
+## **chat-controller**
+
+### `POST` /api/chat/lmstudio
+
+`chatCompletion`
+
+<details>
+<summary><b>📋 상세 정보 보기</b></summary>
+- **Request Body**
+  - `Content-Type`: `application/json`
+  - `Schema`: `object`
+- **Response (200 OK)**
+  - `Schema`: `string`
+</details>
+
+### `POST` /api/chat/stop/{sessionId}
+
+`stopChatStream`
+
+<details>
+<summary><b>📋 상세 정보 보기</b></summary>
+
+- **Path Parameters**
+  | Name      | Type    | Required |
+  | :-------- | :------ | :------- |
+  | `sessionId` | integer | true     |
+- **Response (200 OK)**
+  - `Schema`: `string`
+
+</details>
