@@ -9,13 +9,33 @@
 <img width="1280" height="611" alt="{7EF2AEE5-F69C-4123-A139-168486FCF824}" src="https://github.com/user-attachments/assets/7ca3db9c-a9aa-43b5-be26-9da12202896e" />
 
 
-## 로그인 리다이렉트
+## 로그인(리다이렉트)
 
-### 문제 확인
+### 캐시 사용한 로그인 성능 개선
 
-`초기 데이터(JSON) 파일 읽기 시간`
+`로그인 데이터 플로우`
+
+1. 사용자가 GitHub OAuth 로그인 시도
+2. GitHub 인증. `/login/oauth2/code/github`로 리다이렉트
+3. `UserService.saveUser()` 메서드 실행
+   - 기존 유저: 정보 업데이트
+   - 신규 유저: 유저 생성 + 초기 폴더/템플릿 데이터 생성
+4. 메인 페이지로 리다이렉트
+
+### 문제/원인
 
 GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
+
+`신규 유저 생성시에 발생하는 문제 확인`
+
+1. 신규 유저 가입할때마다 동일한 JSON 파일 2개를 디스크에서 읽어옴
+2. 하나의 트랜잭션에서 유저 저장, 폴더/템플릿 생성이 동기적으로 실행
+
+`데이터 플로우`
+
+1. DB 유저 정보 조회
+   - 기존 유저: 변경사항 확인 후 있으면 DB 업데이트
+   - 신규 유저: JSON 파일 디스크에서 읽어 DB 저장
 
 `주요 기존 코드`
 
@@ -121,17 +141,46 @@ GET [302] - REDIRECTION | 348ms(평균) 403ms(최고) 227ms(최저)
 `최고 응답시간: 1.34s -> 403ms`
 `최저 응답시간: 321ms -> 227ms`
 
-1. 초기 데이터(JSON) 파일 읽기 캐싱
-2. 트랜잭션 커밋 완료 후 유저 캐시 비동기 업데이트
+1. 애플리케이션 실행시 JSON 파일 데이터를 Redis 캐싱해 읽기를 시작 시 1회만 수행, Redis에서 폴더/템플릿 초기 데이터 조회
+2. 유저 정보 캐싱으로 DB 접근 빈도 감소
+
+`데이터 플로우`
+
+1. 유저정보 캐시 조회
+   - 캐시 히트: 유저 정보 변경사항 체크
+      - 변경사항 없음
+      - 변경사항 있음: DB 프록시 객체/캐시 업데이트
+   - 캐시 미스: DB 조회/유저정보 캐시 비동기 업데이트
+      - 기존 유저: 변경사항 확인 후 DB 업데이트
+      - 신규 유저: 캐시에서 폴더/템플릿 조회, 신규 유저 생성, DB 저장
 
 ```java
+
 // config/RedisConfig.cacheManager()
     // 자동 캐싱설정
 
 // cache/CacheInitializer
     // 캐시 초기화, 초기 JSON 데이터 캐싱
 
-// 유저 정보 비동기 redis 저장 
+// service/CachingDataService
+    // 유저 정보 찾기
+    @Cacheable(value = "user", key = "#githubId")
+    public UserDTO findUserByGithubId(String githubId) {
+        Optional<Users> users = userRepository.findByGithubId(githubId);
+
+        Users user = users.orElseThrow(() ->
+            new RuntimeException("유저 찾을 수 없음: " + githubId));
+
+        return UserDTO.builder()
+            .userId(user.getId())
+            .githubId(user.getGithubId())
+            .name(user.getName())
+            .avatarUrl(user.getAvatarUrl())
+            .htmlUrl(user.getHtmlUrl())
+            .build();
+    }
+
+    // 유저 정보 비동기 redis 저장 
     @Async
     public void updateUserCacheAsync(String githubId, Users user) {
         Cache cache = cacheManager.getCache("user");
@@ -144,90 +193,130 @@ GET [302] - REDIRECTION | 348ms(평균) 403ms(최고) 227ms(최저)
     @Transactional
     public Users saveUser(String githubId, String name, String htmlUrl, String avatarUrl, String principalName) {
 
-        Optional<Users> existingUser = userRepository.findByGithubId(githubId);
-
-        Users user = existingUser
-            .map(ckUser -> {
-                // 변경사항 체크 후 업데이트(기존 사용자)
-                if (!Objects.equals(ckUser.getName(), name)) {
-                    ckUser.setName(name);
-                }
-                if (!Objects.equals(ckUser.getAvatarUrl(), avatarUrl)) {
-                    ckUser.setAvatarUrl(avatarUrl);
-                }
-                if (!Objects.equals(ckUser.getPrincipalName(), principalName)) {
-                    ckUser.setPrincipalName(principalName);
-                }
-                return ckUser;
-            })
-            .orElseGet(() -> {
-                // 새 유저 저장
-                return Users.builder()
-                    .githubId(githubId)
-                    .name(name)
-                    .htmlUrl(htmlUrl)
-                    .avatarUrl(avatarUrl)
-                    .principalName(principalName)
-                    .build();
-            });
-
-        Users savedUser = userRepository.save(user);
-
-        if (existingUser.isEmpty()) {
-            // JSON 파일에서 템플릿 데이터 로드
-            List<Map<String, String>> myTemplates = cachingDataService.getMyTemplates();
-            List<Map<String, String>> gitTemplates = cachingDataService.getGitTemplates();
-
-            Folders myFolder = Folders.builder()
-                .users(savedUser)
-                .title("내 템플릿")
-                .build();
-
-            Folders gitFolder = Folders.builder()
-                .users(savedUser)
-                .title("깃 허브")
-                .build();
-
-            for (Map<String, String> templateData : myTemplates) {
-                Templates template = Templates.builder().folders(myFolder)
-                    .title(templateData.getOrDefault("title", ""))
-                    .description(templateData.getOrDefault("description", ""))
-                    .content(templateData.getOrDefault("content", "")).build();
-
-                myFolder.getTemplates().add(template);
-            }
-
-            for (Map<String, String> templateData : gitTemplates) {
-                Templates template = Templates.builder().folders(gitFolder)
-                    .title(templateData.getOrDefault("title", ""))
-                    .description(templateData.getOrDefault("description", ""))
-                    .content(templateData.getOrDefault("content", "")).build();
-
-                gitFolder.getTemplates().add(template);
-            }
-
-            savedUser.getFolders().add(myFolder);
-            savedUser.getFolders().add(gitFolder);
-
-            savedUser = userRepository.save(savedUser);
+        // 캐시 조회
+        UserDTO cachedUser = null;
+        try {
+            cachedUser = cachingDataService.findUserByGithubId(githubId);
+        } catch (RuntimeException e) {
+            // 캐시 미스
         }
 
-        final Users finalSavedUser = savedUser;
+        // 캐시 히트
+        if (cachedUser != null) {
+            // 변경사항 체크 후 업데이트
+            if (!Objects.equals(cachedUser.getName(), name) || !Objects.equals(cachedUser.getAvatarUrl(), avatarUrl)) {
 
-        TransactionSynchronizationManager.registerSynchronization(
-            new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    cachingDataService.updateUserCacheAsync(githubId, finalSavedUser);
+                Users user = userRepository.getReferenceById(cachedUser.getUserId());
 
-                }
+                user.setName(name);
+                user.setAvatarUrl(avatarUrl);
+
+                UserDTO updatedDTO = UserDTO.builder()
+                    .userId(user.getId())
+                    .githubId(user.getGithubId())
+                    .name(user.getName())
+                    .avatarUrl(user.getAvatarUrl())
+                    .htmlUrl(user.getHtmlUrl())
+                    .build();
+                // 캐시 비동기 업데이트
+                TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            cachingDataService.updateUserCache(githubId, updatedDTO);
+                        }
+                    }
+                );
             }
-        );
-        return savedUser;
+        // 캐시 미스
+        } else {
+        Optional<Users> existingUser = userRepository.findByGithubId(githubId);
+
+            Users user = existingUser
+                .map(ckUser -> {
+                    // 변경사항 체크 후 업데이트
+                    if (!Objects.equals(ckUser.getName(), name)) {
+                        ckUser.setName(name);
+                    }
+                    if (!Objects.equals(ckUser.getAvatarUrl(), avatarUrl)) {
+                        ckUser.setAvatarUrl(avatarUrl);
+                    }
+                    if (!Objects.equals(ckUser.getPrincipalName(), principalName)) {
+                        ckUser.setPrincipalName(principalName);
+                    }
+                    return ckUser;
+                })
+                .orElseGet(() -> {
+                    // 새 유저 저장
+                    return Users.builder()
+                        .githubId(githubId)
+                        .name(name)
+                        .htmlUrl(htmlUrl)
+                        .avatarUrl(avatarUrl)
+                        .principalName(principalName)
+                        .build();
+                });
+
+            Users savedUser = userRepository.save(user);
+
+            if (existingUser.isEmpty()) {
+                // JSON 파일에서 템플릿 데이터 로드
+                List<Map<String, String>> myTemplates = cachingDataService.getMyTemplates();
+                List<Map<String, String>> gitTemplates = cachingDataService.getGitTemplates();
+
+                Folders myFolder = Folders.builder()
+                    .users(savedUser)
+                    .title("내 템플릿")
+                    .build();
+
+                Folders gitFolder = Folders.builder()
+                    .users(savedUser)
+                    .title("깃 허브")
+                    .build();
+
+                for (Map<String, String> templateData : myTemplates) {
+                    Templates template = Templates.builder().folders(myFolder)
+                        .title(templateData.getOrDefault("title", ""))
+                        .description(templateData.getOrDefault("description", ""))
+                        .content(templateData.getOrDefault("content", "")).build();
+
+                    myFolder.getTemplates().add(template);
+                }
+
+                for (Map<String, String> templateData : gitTemplates) {
+                    Templates template = Templates.builder().folders(gitFolder)
+                        .title(templateData.getOrDefault("title", ""))
+                        .description(templateData.getOrDefault("description", ""))
+                        .content(templateData.getOrDefault("content", "")).build();
+
+                    gitFolder.getTemplates().add(template);
+                }
+
+                savedUser.getFolders().add(myFolder);
+                savedUser.getFolders().add(gitFolder);
+
+                savedUser = userRepository.save(savedUser);
+            }
+
+            UserDTO userDTO = UserDTO.builder()
+                .userId(savedUser.getId())
+                .githubId(savedUser.getGithubId())
+                .name(savedUser.getName())
+                .avatarUrl(savedUser.getAvatarUrl())
+                .htmlUrl(savedUser.getHtmlUrl())
+                .build();
+
+            TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        cachingDataService.updateUserCache(githubId, userDTO);
+                    }
+                }
+            );
+        }
     }
 ```
-
-### 결과
 
 ## 노트 생성
 
