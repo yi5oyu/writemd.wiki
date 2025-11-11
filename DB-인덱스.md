@@ -76,9 +76,9 @@ erDiagram
     USERS ||--o{ APIS : "저장"
     
     NOTES ||--|| TEXTS : "포함"
-    NOTES ||--o{ SESSIONS : "생성"
+    NOTES ||--o{ CONVERSATIONS : "생성"
     
-    SESSIONS ||--o{ CHATS : "기록"
+    CONVERSATIONS ||--o{ CHATS : "기록"
     
     FOLDERS ||--o{ TEMPLATES : "보관"
 ```
