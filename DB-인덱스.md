@@ -249,7 +249,7 @@ WHERE f.user_id = 1;
 #### 다른 사용자 데이터 추가
 
 `다른 사용자 폴더 300개 추가`   
-`복합 인덱스를 사용하기 시작했지만 여전히 성능 저하(탐색 비율이 여전히 높음)`
+`복합 인덱스를 사용하기는 시작했지만 여전히 느림 (전체 데이터가 더 큼)`
 
 <img width="1280" alt="image" src="https://github.com/user-attachments/assets/f5c89c83-425a-4403-abb9-c1d67ceadc6e" />
 
@@ -262,9 +262,9 @@ WHERE f.user_id = 1;
 
 <img width="1280" alt="image" src="https://github.com/user-attachments/assets/b1dbb693-5df0-40f0-94d4-bf22790355a0" />
 
-### 채팅 조회 
+### 대화창 조회 
 
-`CREATE INDEX idx_sessions_note_created ON sessions(note_id, created_at DESC);`
+`CREATE INDEX idx_conversations_note_created ON conversations(note_id, created_at DESC);`
 
 ```sql
 -- 모든 폴더안 템플릿 조회
@@ -274,6 +274,43 @@ FROM folders f
 LEFT JOIN templates t ON f.id = t.folder_id 
 WHERE f.user_id = 1;
 ```
+
+#### 복합 인덱스 X
+
+`FK 인덱스 자동 사용 + filesort 사용한 정렬 처리 (user_id=1, 대화창 3개)`
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/2d61da32-be62-444f-bcb8-92ad10c90ad0" />
+
+#### 복합 인덱스 적용
+
+`적은 데이터에서 인덱스 사용 차이 거의 없음`
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/28acd894-3378-4481-838f-2c4bc2794564" />
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/a1e5cb4e-d258-4dd1-aa10-b471051d1750" />
+
+#### 다른 사용자 데이터 추가
+
+`다른 사용자 대화창 1000개 추가`
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/d466755c-6e08-4f8e-aae1-02f5906d8b65" />
+
+#### 조회할 사용자에 데이터 추가
+
+`대화창 1000개 추가 (총 2000개 중에 1000개 조회)`    
+`인덱스 사용이 더 느리거나 비슷`
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/36004493-8cd7-4a25-898f-ed85b9a8c5f2" />
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/7e9a1653-0f57-4d3d-9e2f-aa6b00283de3" />
+
+#### 다른 사용자에 데이터 추가
+
+`다른 사용자 대화창 5000개 추가 (총 6000개 중에 1000개 조회)`    
+`전체 데이터보다 검색 결과가 작을 수록 인덱스 효과 좋아짐`
+
+<img width="1280" alt="image" src="https://github.com/user-attachments/assets/0ca23491-48e5-4ff6-b48e-633844fd0d44" />
+
 
 <!--
 ## performance schema
