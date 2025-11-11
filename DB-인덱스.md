@@ -25,7 +25,7 @@ erDiagram
         TEXT markdownText
     }
     
-    SESSIONS {
+    CONVERSATIONS {
         BIGINT id PK
         BIGINT note_id FK
         VARCHAR title
