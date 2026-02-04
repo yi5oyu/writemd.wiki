@@ -1,4 +1,5 @@
-## 테이블
+<details>
+  <summary>테이블</summary>
 
 ```mermaid
 erDiagram
@@ -159,6 +160,8 @@ SELECT * FROM memos WHERE user_id = ?
 -- user_id로 모든 api 키 조회
 SELECT * FROM apis WHERE user_id = ?
 ```
+
+</details>
 
 ## 자동 생성된 인덱스
 
