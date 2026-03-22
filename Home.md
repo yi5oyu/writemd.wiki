@@ -6,7 +6,7 @@
 
 ## 🏗 프로젝트
 
-- **[네트워크 인프라 구축](네트워크 인프라 구축)** - 2중 NAT -> Cloudflare Tunnel 전환
+- **[네트워크 인프라 구축](네트워크-인프라-구축)** - 2중 NAT -> Cloudflare Tunnel 전환
 - **[API](API)** - Swagger
 
 
