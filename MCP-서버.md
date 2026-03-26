@@ -1,6 +1,6 @@
 ## Java Spring boot 기반 MCP 서버 vs Python Starlette(FastAPI)/FastMCP 기반 MCP 서버
 
-### 실행 시 메모리 사용량
+### 도커 컨테이너 실행 시 메모리 사용량
 
 ```
 sb-mcp-server(Spring Boot): 약 145.7 MB   
@@ -36,6 +36,8 @@ writemd-py-mcp-server(Python): 183.9MB
 `빌드 시간(캐시 사용)`
 
 <img width="1324" height="162" alt="image" src="https://github.com/user-attachments/assets/189a8de6-23ba-4bab-80e5-445f5750da9d" />
+
+---
 
 ## 구현
 
