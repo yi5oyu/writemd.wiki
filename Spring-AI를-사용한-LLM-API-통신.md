@@ -1,10 +1,6 @@
-1. Spring AI starter 의존성에 포함된 자동설정 방식을 사용할 경우 api키와 모델을 동적으로 바꿀 수 없는 문제 해결
-
-2. LLM 모델간 응답 구현
- - 실시간 채팅: UX 향상을 위한 비동기 논블로킹 stream 방식(Chunk 단위 텍스트 SSE 실시간 전송)
- - 프롬프트/도구를 사용한 응답: 동기 블로킹 call 방식(메타데이터를 포함한 완전한 데이터 패키징) 
-
 ## Spring AI 1.0.0 (GA)
+
+`Spring AI starter 의존성에 포함된 자동설정 방식을 사용할 경우 api키와 모델을 동적으로 바꿀 수 없는 문제`
 
 ```yaml
 # 'org.springframework.ai:spring-ai-starter-model-openai or anthropic' 의존성을 사용할 경우
@@ -307,7 +303,12 @@ implementation 'org.springframework.ai:spring-ai-openai'
 
 > 개발 당시 Spring AI 1.0.0-M7을 사용중이었기 때문에 의존성 호환성 문제 생김
 
-### ChatClient를 사용한 채팅 기능 구현
+---
+
+### ChatClient를 사용한 AI 통신
+
+ - 실시간 채팅: UX 향상을 위한 비동기 논블로킹 stream 방식(Chunk 단위 텍스트 SSE 실시간 전송)
+ - 프롬프트/도구를 사용한 응답: 동기 블로킹 call 방식(메타데이터를 포함한 완전한 데이터 패키징) 
 
 `ChatClient 인터페이스`
 
