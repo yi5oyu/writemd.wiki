@@ -7,7 +7,7 @@
 ## 🏗 주요 기능 구현
 
 - **[네트워크 인프라 구축](네트워크-인프라-구축)** - 2중 NAT -> Cloudflare Tunnel 전환
-- **[MCP 서버](MCP-서버)**
+- **[MCP 서버](MCP-서버)** - Java Spring boot 기반 MCP 서버 vs Python Starlette(FastAPI)/FastMCP 기반 MCP 서버
 - **[Spring AI](Spring-AI를-사용한-LLM-API-통신)** - 실시간 채팅
 
 ## ⚡ 성능최적화
