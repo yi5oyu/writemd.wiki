@@ -51,6 +51,7 @@ Python MCP Server
  - 외부 API 연동/AI 관련 오픈소스 많아 빠르게 구현 가능
    @mcp.tool 데코레이터 쓰면 FastMCP가 자동으로 도구 목록을 클라이언트에게 노출
 ```
+
 > Spring AI 1.0.0
 
 ### Spring MCP Client
@@ -65,7 +66,7 @@ Python MCP Server
       request-timeout: 120s
       type: SYNC
       client:
-        toolcallback:                # AI 모델이 MCP 서버 도구를 클라이언트에 전달
+        toolcallback:                # MCP 서버 도구를 클라이언트에 전달
           enabled: true
         sse:
           connections:
