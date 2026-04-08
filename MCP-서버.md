@@ -156,7 +156,7 @@ if __name__ == "__main__":
 
 `mcp_tools.py`
 
-```
+```python
 from github import Github
 from mcp.server.fastmcp import FastMCP
 from typing import List, Dict, Any
