@@ -3,8 +3,8 @@
 ### 도커 컨테이너 실행 시 메모리 사용량
 
 ```
-sb-mcp-server(Spring Boot): 약 145.7 MB   
-py-mcp-server(Python): 약 59.14 MB
+sb-mcp-server(Spring Boot): 약 145.7 MiB   
+py-mcp-server(Python): 약 59.14 MiB
 ```
 
 `docker stats`
