@@ -71,7 +71,7 @@ Python MCP Server
         sse:
           connections:
             py-mcp-server:
-              uri: http://py-mcp-server:9889/sse
+              url: http://py-mcp-server:9889/sse
 ```
 
 ### Spring MCP Server
@@ -123,10 +123,13 @@ public class TestTool {
 
 ```
 dependencies = [
-    "mcp[cli]>=1.6.0",    # 공식 MCP SDK (FastMCP 포함)
-    "pygithub>=2.6.1",    # 외부 API (GitHub) 연동 라이브러리
-    "starlette>=0.46.2",  # 비동기 웹 프레임워크 (SSE)
-    "uvicorn>=0.34.2",    # ASGI 웹 서버
+    "fastapi>=0.115.0",     # HTTP 기반 비동기 API 서버 프레임워크
+    "httpx>=0.28.1",        # 다른 서버로 비동기/동기 HTTP 요청 클라이언트 라이브러리
+    "mcp[cli]>=1.6.0",      # 공식 MCP SDK (FastMCP)
+    "pygithub>=2.6.1",      # 외부 API (GitHub) 연동 라이브러리
+    "python-dotenv>=1.1.0", # .env
+    "starlette>=0.46.2",    # 비동기 웹 프레임워크 (SSE)
+    "uvicorn>=0.34.2",      # ASGI 웹 서버
 ]
 ```
 
@@ -134,24 +137,27 @@ dependencies = [
 
 ```python
 // SSE 엔드포인트
+import os
 import uvicorn
-from starlette.applications import Starlette
-from starlette.routing import Mount
-
+from fastapi import FastAPI, Request
 from mcp_tools import mcp
 
-def start_server(host="0.0.0.0", port=9889):
-    """MCP 서버를 시작합니다."""
-    app = Starlette(
-        routes=[
-            Mount('/', app=mcp.sse_app()),
-        ]
-    )
-  
-    uvicorn.run(app, host=host, port=port)
+app = FastAPI(title="Writemd MCP Server")
+
+# middleware: 모든 HTTP 요청 필터링
+@app.middleware("http")
+async def bypass_host_validation(request: Request, call_next):
+    # 헤더 덮어쓰기
+    request.scope["headers"] = [
+        (b"host", b"localhost:9889") if key.lower() == b"host" else (key, val)
+        for key, val in request.scope["headers"]
+    ]
+    return await call_next(request)
+
+app.mount("/", mcp.sse_app())
 
 if __name__ == "__main__":
-    start_server()
+    uvicorn.run(app, host="0.0.0.0", port=9889, proxy_headers=True)
 ```
 
 `mcp_tools.py`
