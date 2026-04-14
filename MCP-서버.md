@@ -1,4 +1,4 @@
-## Java Spring boot 기반 MCP 서버 vs Python Starlette(FastAPI)/FastMCP 기반 MCP 서버
+## Java Spring boot (Spring AI) MCP 서버 vs Python FastAPI (FastMCP) 기반 MCP 서버
 
 ### 도커 컨테이너 실행 시 메모리 사용량
 
