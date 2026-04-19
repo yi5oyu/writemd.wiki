@@ -17,6 +17,11 @@
           model: claude-3-5-sonnet-20241022
 ```
 
+<details>
+<summary>
+Spring AI 핵심 아키텍처: ChatModel, Anthropic 자동 설정 구현체
+</summary>
+
 ### Spring AI 주요 상속 구조
 
 ```
@@ -273,6 +278,8 @@ public class AnthropicChatAutoConfiguration {
 	}
 }
 ```
+
+</details>
 
 ## ChatClient
 
