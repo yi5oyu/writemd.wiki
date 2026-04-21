@@ -8,7 +8,8 @@
 
 - **[네트워크 인프라 구축](네트워크-인프라-구축)** - 2중 NAT -> Cloudflare Tunnel 전환
 - **[MCP 서버](MCP-서버)** - Java Spring boot (Spring AI) 기반 MCP 서버 vs Python FastAPI (FastMCP) 기반 MCP 서버
-- **[Spring AI](Spring-AI를-사용한-LLM-API-통신)** - Spring AI 프레임워크 분석, SSE 실시간 AI 채팅(비동기 논블로킹)/MCP 통신(동기 블로킹)
+- **[Spring AI](Spring-AI를-사용한-LLM-API-통신)** - Spring AI 프레임워크 분석, SSE 실시간 AI 채팅/MCP 통신
+- **[AI 채팅](AI-채팅)** - SSE 실시간 비동기 스트리밍
 
 ## 성능최적화
 
