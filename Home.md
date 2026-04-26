@@ -8,7 +8,6 @@
 
 - **[네트워크 인프라 구축](네트워크-인프라-구축)** - 2중 NAT -> Cloudflare Tunnel 전환
 - **[MCP 서버](MCP-서버)** - Java Spring boot (Spring AI) 기반 MCP 서버 vs Python FastAPI (FastMCP) 기반 MCP 서버
-- **[K6 부하테스트](K6-부하테스트)** - 3단계 부하 테스트를 통한 스레드풀/커넥션풀 최적화
 - **[Spring AI](Spring-AI를-사용한-LLM-API-통신)** - Spring AI 프레임워크 분석, SSE 실시간 AI 채팅/MCP 통신
 - **[AI 채팅](AI-채팅)** - SSE 실시간 비동기 스트리밍
 
@@ -18,6 +17,7 @@
 - **[Redis 캐싱](Redis-캐싱)** - K6 부하 테스트를 통한 Redis 캐싱, JVM/DB 병목 분석
 - **[DB 인덱스](DB-인덱스)** - DB 쿼리 분석, 인덱스 분석/등록 성능 개선
 - **[리팩토링](리팩토링)** - 코드 개선, N+1 쿼리 해결, 배치 처리, 캐싱 적용
+- **[K6 부하테스트](K6-부하테스트)** - 3단계 부하 테스트를 통한 스레드풀/커넥션풀 최적화
 
 ## etc
 
