@@ -11,6 +11,8 @@
 
 ## 로그인(리다이렉트)
 
+<img width="1296" height="484" alt="image" src="https://github.com/user-attachments/assets/cd394164-12bf-4326-9952-3ea095bbbaa5" />
+
 ### 캐시 사용한 로그인 성능 개선
 
 `로그인 데이터 플로우`
