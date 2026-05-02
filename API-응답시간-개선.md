@@ -8,10 +8,9 @@
 
 <img width="1280" height="611" alt="{7EF2AEE5-F69C-4123-A139-168486FCF824}" src="https://github.com/user-attachments/assets/7ca3db9c-a9aa-43b5-be26-9da12202896e" />
 
-
 ## 로그인(리다이렉트)
 
-<img width="1296" height="484" alt="image" src="https://github.com/user-attachments/assets/cd394164-12bf-4326-9952-3ea095bbbaa5" />
+<img width="1296" height="478" alt="image" src="https://github.com/user-attachments/assets/ba406f09-9916-46d9-8cff-2c55e1ff24d3" />
 
 ### 캐시 사용한 로그인 성능 개선
 
@@ -39,7 +38,10 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
    - 기존 유저: 변경사항 확인 후 있으면 DB 업데이트
    - 신규 유저: JSON 파일 디스크에서 읽어 DB 저장
 
-`주요 기존 코드`
+<details>
+<summary>
+기존 코드
+</summary>
 
 ```java
 // UserService
@@ -134,6 +136,7 @@ GET [302] - REDIRECTION | 832ms(평균) 1.34s(최고) 321ms(최저)
         return userRepository.save(newUser);
     }
 ```
+</details>
 
 ### 문제 해결
 
@@ -156,6 +159,11 @@ GET [302] - REDIRECTION | 348ms(평균) 403ms(최고) 227ms(최저)
    - 캐시 미스: DB 조회/유저정보 캐시 비동기 업데이트
       - 기존 유저: 변경사항 확인 후 DB 업데이트
       - 신규 유저: 캐시에서 폴더/템플릿 조회, 신규 유저 생성, DB 저장
+
+<details>
+<summary>
+수정 코드
+</summary>
 
 ```java
 
@@ -330,6 +338,8 @@ public class UserCreatedEvent extends ApplicationEvent {
     }
 ```
 
+</details>
+
 ## 노트 생성
 
 ### 문제 확인
@@ -338,7 +348,10 @@ public class UserCreatedEvent extends ApplicationEvent {
 
 POST [200] - /api/note/create/{userName} | 204ms(평균) 338ms(최고) 151ms(최저)
 
-`주요 기존 코드`
+<details>
+<summary>
+기존 코드
+</summary>
 
 ```java
 // NoteService
@@ -370,6 +383,8 @@ POST [200] - /api/note/create/{userName} | 204ms(평균) 338ms(최고) 151ms(최
     }
 ```
 
+</details>
+
 ### 문제 해결
 
 POST [200] - /api/note/create/{userName} | 134ms(평균) 295ms(최고) 85.7ms(최저)
@@ -381,6 +396,11 @@ POST [200] - /api/note/create/{userName} | 134ms(평균) 295ms(최고) 85.7ms(�
 1. 반복적인 사용자 조회 캐싱
 2. cascade 설정으로 한 번에 저장(DB 호출 감소)
 2. 노트와 텍스트 엔티티 생성을 하나의 트랜잭션으로 관리
+
+<details>
+<summary>
+수정 코드
+</summary>
 
 ```java
 // NoteService.createNote() 리팩토링
@@ -410,3 +430,5 @@ POST [200] - /api/note/create/{userName} | 134ms(평균) 295ms(최고) 85.7ms(�
             .build();
     }
 ```
+
+</details>
