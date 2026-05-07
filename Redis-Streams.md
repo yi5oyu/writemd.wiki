@@ -1,3 +1,9 @@
+
+<img width="2120" height="336" alt="image" src="https://github.com/user-attachments/assets/7778873b-88d7-4e15-95d0-3b2fc93057d5" />
+
+
+
+
 redis-cli -h <host> -p <port> -a <password>
 
 # 스트림 전체 상태 요약 
