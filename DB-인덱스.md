@@ -265,6 +265,69 @@ WHERE f.user_id = 1;
 
 <img width="1280" alt="image" src="https://github.com/user-attachments/assets/b1dbb693-5df0-40f0-94d4-bf22790355a0" />
 
+### 정렬된 메모 조회
+
+`총 메모 개수`
+
+```sql
+SELECT COUNT(*) FROM memos;
+
+-- 61935개
+```
+
+`복합 인덱스 추가`
+
+```sql
+CREATE INDEX idx_memos_user_id_updated_at ON memos(user_id, updated_at DESC);
+
+EXPLAIN 
+SELECT
+    m.id,
+    m.created_at,
+    m.updated_at
+FROM memos m
+WHERE
+    m.user_id = 8
+ORDER BY
+    m.updated_at DESC;
+```
+
+#### 복합 인덱스 X
+
+`FK 인덱스 자동 사용 + filesort 사용한 정렬 처리`
+
+<img width="721" height="46" alt="image" src="https://github.com/user-attachments/assets/9c0f59f3-7024-408b-a2d0-c7a739850c81" />
+
+#### 복합 인덱스 사용
+
+<img width="934" height="48" alt="image" src="https://github.com/user-attachments/assets/b5b424cf-dcab-4fea-9d1a-e595bd5a6c5e" />
+
+`PROFILES 쿼리 실행 시간`
+
+<img width="885" height="36" alt="image" src="https://github.com/user-attachments/assets/14437967-3303-4b20-95db-2fdded0750d3" />
+
+EXPLAIN ANALYZE 분석
+
+```
+인덱스 사용 X
+'-> Sort: m.updated_at DESC  (cost=4.55 rows=13) (actual time=0.121..0.124 rows=13 loops=1)
+    -> Index lookup on m using idx_memos_id (user_id=8)  (cost=4.55 rows=13) (actual time=0.0954..0.102 rows=13 loops=1)'
+
+총 걸린시간(actual time):0.124ms
+1. user_id=8인 데이터 13건 찾는 시간: 0.102ms 
+2. 정렬(Sort) 시간: 0.022ms
+
+인덱스 사용 O
+'-> Index lookup on m using idx_memos_user_id_updated_at (user_id=8)  (cost=4.55 rows=13) (actual time=0.0531..0.0565 rows=13 loops=1)'
+
+총 걸린시간(actual time):0.0565ms (정렬 없음)
+
+0.124ms -> 0.0565ms 단축
+```
+
+
+<!--
+
 ### 대화창 조회 
 
 `CREATE INDEX idx_conversations_note_created ON conversations(note_id, created_at DESC);`
@@ -315,7 +378,6 @@ WHERE f.user_id = 1;
 <img width="1280" alt="image" src="https://github.com/user-attachments/assets/0ca23491-48e5-4ff6-b48e-633844fd0d44" />
 
 
-<!--
 ## performance schema
 
 ### 권한 부여
