@@ -242,7 +242,7 @@ WHERE f.user_id = 1;
 
 <img width="1280" alt="image" src="https://github.com/user-attachments/assets/b5e73946-b32c-40ec-a9eb-52b799015e89" />
 
-#### 조회할 사용자에 데이터 추기
+#### 조회할 사용자에 데이터 추가
 
 `폴더 1,000개, 각 폴더당 템플릿 5개(총 5,000개) 추가`    
 `MySQL 옵티마이저가 인덱스 사용 안하고 전체 조회(filtered: 99.7%)`
@@ -265,7 +265,7 @@ WHERE f.user_id = 1;
 
 <img width="1280" alt="image" src="https://github.com/user-attachments/assets/b1dbb693-5df0-40f0-94d4-bf22790355a0" />
 
-### 정렬된 메모 조회
+### 정렬된 메모 조회 SQL 성능 개선
 
 `총 메모 개수`
 
@@ -292,9 +292,9 @@ ORDER BY
     m.updated_at DESC;
 ```
 
-#### 복합 인덱스 X
+#### 복합 인덱스 X (FK 단일 인덱스 사용)
 
-`FK 인덱스 자동 사용 + filesort 사용한 정렬 처리`
+`filesort 사용한 정렬 연산`
 
 <img width="721" height="46" alt="image" src="https://github.com/user-attachments/assets/9c0f59f3-7024-408b-a2d0-c7a739850c81" />
 
@@ -306,7 +306,7 @@ ORDER BY
 
 <img width="885" height="36" alt="image" src="https://github.com/user-attachments/assets/14437967-3303-4b20-95db-2fdded0750d3" />
 
-EXPLAIN ANALYZE 분석
+#### EXPLAIN ANALYZE 분석
 
 ```
 인덱스 사용 X
@@ -324,6 +324,21 @@ EXPLAIN ANALYZE 분석
 
 0.124ms -> 0.0565ms 단축
 ```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 <!--
