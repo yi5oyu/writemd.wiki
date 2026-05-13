@@ -325,10 +325,14 @@ ORDER BY
 0.124ms -> 0.0565ms 단축
 ```
 
+쓰기 시간
+
+<img width="910" height="96" alt="image" src="https://github.com/user-attachments/assets/24d2398e-74bf-4768-bf32-e8fe8cf313d2" />
 
 
-
-
+```
+0.0934ms -> 0.2219ms
+```
 
 
 
