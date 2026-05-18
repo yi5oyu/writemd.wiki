@@ -325,15 +325,36 @@ ORDER BY
 0.124ms -> 0.0565ms 단축
 ```
 
-쓰기 시간
-
-<img width="910" height="96" alt="image" src="https://github.com/user-attachments/assets/24d2398e-74bf-4768-bf32-e8fe8cf313d2" />
-
+`Performance Schema`
 
 ```
-0.0934ms -> 0.2219ms
+SELECT m.id, m.created_at, m.updated_at 
+FROM memos m 
+WHERE m.user_id = 8 
+ORDER BY m.updated_at DESC;
 ```
 
+<img width="614" height="123" alt="image" src="https://github.com/user-attachments/assets/03b01c9e-b98b-40b4-917e-d293316aa743" />
+
+#### 쓰기 시간 측정
+
+```
+UPDATE memos SET updated_at = NOW(), text = '수정1' WHERE id = 43;
+
+INSERT INTO memos (user_id, text, created_at, updated_at) 
+VALUES (8, 'new', NOW(), NOW());
+
+SELECT 
+    SQL_TEXT as `실행된 쿼리`,
+    ROUND(TIMER_WAIT / 1000000000, 4) AS `총_실행시간(ms)`,
+    ROUND(LOCK_TIME / 1000000000, 4) AS `락_대기시간(ms)`
+FROM performance_schema.events_statements_history
+WHERE SQL_TEXT LIKE '%MEMO_%'
+  AND SQL_TEXT NOT LIKE '%performance_schema%'
+ORDER BY EVENT_ID ASC;
+```
+
+<img width="505" height="123" alt="image" src="https://github.com/user-attachments/assets/1b82220c-42ad-4ef7-855b-6e95e8c64190" />
 
 
 
