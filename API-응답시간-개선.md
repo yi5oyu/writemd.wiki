@@ -1,4 +1,7 @@
-## API 응답시간 측정
+<details>
+<summary>
+모니터링
+</summary>
 
 `단일 사용자 테스트 모니터링`
 
@@ -8,9 +11,11 @@
 
 <img width="1280" height="611" alt="{7EF2AEE5-F69C-4123-A139-168486FCF824}" src="https://github.com/user-attachments/assets/7ca3db9c-a9aa-43b5-be26-9da12202896e" />
 
+</details>
+
 ## 로그인(리다이렉트)
 
-<img width="1296" height="478" alt="image" src="https://github.com/user-attachments/assets/ba406f09-9916-46d9-8cff-2c55e1ff24d3" />
+<img width="1296" height="378" alt="image" src="https://github.com/user-attachments/assets/ba406f09-9916-46d9-8cff-2c55e1ff24d3" />
 
 ### 캐시 사용한 로그인 성능 개선
 
