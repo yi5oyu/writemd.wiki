@@ -4,7 +4,7 @@
 
 `AI 채팅 로그`
 
-<img width="1292" height="1100" alt="image" src="https://github.com/user-attachments/assets/708e0365-38ae-47dd-b3df-000ff95aee80" />
+<img width="1292" height="1000" alt="image" src="https://github.com/user-attachments/assets/708e0365-38ae-47dd-b3df-000ff95aee80" />
 
 
 ## 1. 노트 대화ID 생성
@@ -56,6 +56,13 @@ public class NoteController {
  - 채팅 요청이 아직 들어오지 않음. 스레드 해제
  -> 채팅 요청
 ```
+
+> [!NOTE]  
+> **장애 격리**    
+> 엔드포인트 SSE 연결(GET)과 API 요청(POST) 분리    
+>    
+> **비동기 콜백**    
+> 네트워크 상황에 따라 채팅 요청이 SSE 연결보다 서버에 먼저 도착하는 경우 채팅 로직을 실행하지 않고 CompletableFuture를 사용한 비동기 콜백 활용 
 
 <details>
 <summary>
@@ -201,6 +208,7 @@ public class SseEmitterManager {
 `익스큐터 스레드: task-async-1`      
 `Netty 스레드: reactor-http-epoll-4`        
 `Reactor 스레드: boundedElastic-1`     
+`스케줄러 스레드: scheduler-2`    
 
 ```
 1. SSE 연결 요청 -> ChatService.chat() 호출 후 스레드 반환
@@ -208,13 +216,19 @@ public class SseEmitterManager {
 2. API 키 검증 -> 채팅 내역 조회 -> 스트림 설정 -> sseEmitter 추가 후 task-async-1 스레드 반환
 3. LLM API의 데이터(청크) 수신 후 SseEmitter로 데이터 전송 반복
  - 채팅 완료까지 Netty 이벤트 루프로 논블로킹으로 반복
-4. AI 채팅 기록 JPA로 DB 저장 후 sseEmitter 해제
+4. [스트리밍 중 하트비트] Nginx 타임아웃 방지를 위한 더미 데이터 전송
+ - 스케줄러 스레드가 30초 주기로 더미 데이터 전송해 연결 유지/유령 세션 감지/제거
+5. AI 채팅 기록 JPA로 DB 저장 후 sseEmitter 해제
  - 동기 JPA 사용하는 I/O 블로킹 작업은 Reactor 스레드가 처리 후 해제
 ```
 
+> [!NOTE]  
+> **SseEmitter 객체 락**    
+> 스트리밍 청크 전송 스레드와 하트비트 스레드가 동일 객체에 동시 접근해 발생할 수 있는 충돌/에러를 세션별 동기화(synchronized)로 차단   
+
 <details>
 <summary>
-AsyncConfig, ChatService
+AsyncConfig, ChatService, SseEmitterManager 
 </summary>
 
 ```java
@@ -446,6 +460,37 @@ public class AsyncConfig implements AsyncConfigurer {
 
         log.info("STEP FINAL: 채팅 메소드 종료 (sessionId: {})", sessionId);
     }
+}
+
+@Component
+public class SseEmitterManager {
+    private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
+    private final Map<String, SseEmitter> namedEmitters = new ConcurrentHashMap<>();
+    private final AtomicInteger activeEmitters = new AtomicInteger(0);
+
+    public void sendToNamedSession(String emitterId, String eventName, Object data) {
+        SseEmitter emitter = namedEmitters.get(emitterId);
+        if (emitter == null) {
+            log.warn("활성 Named Emitter 없음 - 이벤트 전송 불가 {}, {}", eventName, emitterId);
+            return;
+        }
+        
+        synchronized (emitter) {
+            try {
+                emitter.send(event().name(eventName).data(data));
+                log.debug("Named 이벤트 전송 성공 {}, {}", eventName, emitterId);
+            } catch (IOException | IllegalStateException e) {
+                log.warn("Named 이벤트 전송 실패 {}, {}, {}. Emitter 제거 시도.", eventName, emitterId, e.getMessage());
+                removeNamedEmitterInternal(emitterId, emitter, "전송 실패");
+            } catch (Exception e) {
+                // 기타 예외 처리
+                log.error("Named 이벤트 전송 중 예상치 못한 오류 {}, {}, {}", eventName, emitterId, e.getMessage(), e);
+                removeNamedEmitterInternal(emitterId, emitter, "전송 에러");
+            }
+        }
+    }
+   
+    // ...
 }
 ```
 
