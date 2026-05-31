@@ -5,7 +5,7 @@
 
 
 
-
+<!--
 
 redis-cli -h <host> -p <port> -a <password>
 
@@ -25,3 +25,5 @@ XPENDING stream:note:update note-writers - + 10
 모니터링
 
 MONITOR
+
+-->
