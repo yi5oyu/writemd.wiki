@@ -1,45 +1,16 @@
-## Java Spring boot (Spring AI) MCP 서버 vs Python FastAPI (FastMCP) MCP 서버
+## Java Spring boot (Spring AI) MCP 서버 vs Python FastAPI (FastMCP) MCP 서버 비교
 
-### 도커 컨테이너 실행 시 메모리 사용량
+> Spring AI 1.0.0 / Python MCP 1.6.0
 
-```
-sb-mcp-server(Spring Boot): 약 145.7 MiB   
-py-mcp-server(Python): 약 59.14 MiB
-```
+1. 도구 추가, 검증 차이      
+ [구현 차이](#-구현-차이)           
+ [빌드 시간](#-빌드-시간): 15초 → 1.1초           
+2. Spring boot JVM 중복     
+ [메모리 사용량](#-도커-컨테이너-실행-시-메모리-사용량): 145.7 → 59.1 MiB      
+3. SDK 업데이트 주기    
+ [SDK 스펙](#-SDK-스펙): SDK 1.6.0 vs 0.8      
 
-`docker stats`
-
-<img width="747" height="110" alt="image" src="https://github.com/user-attachments/assets/caac93c1-e783-40be-8ee2-2af4684c872e" />
-
-> 아무런 요청 보내지 않고 대기 상태
-
-### 빌드 시간
-
-```
-mcp-server(Spring Boot): 78초(초기 빌드) | 15초(캐시 사용)       
-py-mcp-server(Python): 24.4초(초기 빌드) | 1.1초(캐시 사용)
-```
-
-`docker 이미지 크기`
-
-```
-writemd-sb-mcp-server(Spring Boot): 215.5MB 
-writemd-py-mcp-server(Python): 183.9MB
-```
-
-<img width="1325" height="292" alt="image" src="https://github.com/user-attachments/assets/cb7855d7-d6f9-4055-969f-dcaddaa8d850" />
-
-`빌드 시간(최초 실행)`
-
-<img width="1350" height="163" alt="image" src="https://github.com/user-attachments/assets/e4b9130e-1b45-4563-8b77-08716d4edb08" />
-
-`빌드 시간(캐시 사용)`
-
-<img width="1324" height="162" alt="image" src="https://github.com/user-attachments/assets/189a8de6-23ba-4bab-80e5-445f5750da9d" />
-
----
-
-## 구현
+## 구현 차이
 
 ```
 Spring MCP Server
@@ -51,8 +22,6 @@ Python MCP Server
  - 외부 API 연동/AI 관련 오픈소스 많아 빠르게 구현 가능
    @mcp.tool 데코레이터 쓰면 FastMCP가 자동으로 도구 목록을 클라이언트에게 노출
 ```
-
-> Spring AI 1.0.0
 
 ### Spring MCP Client
 
@@ -200,3 +169,51 @@ def githubRepoStructure(owner: str, repo: str, branch: str = "", max_depth: int 
 # Prompt: 사용자와 AI가 자주 사용하는 템플릿 제공
 # @mcp.prompt()
 ```
+
+### 빌드 시간
+
+```
+mcp-server(Spring Boot): 78초(초기 빌드) | 15초(캐시 사용)       
+py-mcp-server(Python): 24.4초(초기 빌드) | 1.1초(캐시 사용)
+```
+
+`docker 이미지 크기`
+
+```
+writemd-sb-mcp-server(Spring Boot): 215.5MB 
+writemd-py-mcp-server(Python): 183.9MB
+```
+
+<img width="1325" height="292" alt="image" src="https://github.com/user-attachments/assets/cb7855d7-d6f9-4055-969f-dcaddaa8d850" />
+
+`빌드 시간(최초 실행)`
+
+<img width="1350" height="163" alt="image" src="https://github.com/user-attachments/assets/e4b9130e-1b45-4563-8b77-08716d4edb08" />
+
+`빌드 시간(캐시 사용)`
+
+<img width="1324" height="162" alt="image" src="https://github.com/user-attachments/assets/189a8de6-23ba-4bab-80e5-445f5750da9d" />
+
+---
+
+
+### 도커 컨테이너 실행 시 메모리 사용량
+
+```
+sb-mcp-server(Spring Boot): 약 145.7 MiB   
+py-mcp-server(Python): 약 59.14 MiB
+```
+
+`docker stats`
+
+<img width="747" height="110" alt="image" src="https://github.com/user-attachments/assets/caac93c1-e783-40be-8ee2-2af4684c872e" />
+
+> 아무런 요청 보내지 않고 대기 상태
+
+## SDK 스펙
+
+- Python: FastMCP 포함한 공식 MCP Python SDK
+- Java: Spring AI 스타터가 MCP Java SDK를 사용한 프레임워크
+
+> Spring AI 1.0.0 = MCP Java SDK 0.8
+> FastMCP 1.6.0 = mcp SDK 1.6.0
